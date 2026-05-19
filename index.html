@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WEDPLAY+ | Premium Player</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:#0b0b0b;
+  color:#fff;
+  overflow-x:hidden;
+}
+
+/* LOGIN */
+
+.login-screen{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:radial-gradient(circle,#1a0000 0%,#0a0a0a 100%);
+}
+
+.login-box{
+  width:90%;
+  max-width:380px;
+  background:#111;
+  padding:40px;
+  border-radius:20px;
+  border:1px solid #333;
+  box-shadow:0 0 30px rgba(229,9,20,.2);
+}
+
+.logo{
+  text-align:center;
+  font-size:38px;
+  font-weight:700;
+  color:#e50914;
+  margin-bottom:30px;
+}
+
+.login-box input{
+  width:100%;
+  padding:14px;
+  margin-bottom:15px;
+  border:1px solid #222;
+  border-radius:12px;
+  background:#1f1f1f;
+  color:#fff;
+  outline:none;
+}
+
+.login-box input:focus{
+  border-color:#e50914;
+}
+
+.login-box button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  background:#e50914;
+  color:#fff;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* APP */
+
+.app{
+  display:none;
+  height:100vh;
+}
+
+.sidebar{
+  width:240px;
+  background:#111;
+  padding:30px 15px;
+  border-right:1px solid #222;
+  overflow-y:auto;
+}
+
+.menu-item{
+  padding:14px;
+  margin-bottom:8px;
+  border-radius:12px;
+  cursor:pointer;
+  transition:.2s;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:#aaa;
+}
+
+.menu-item:hover,
+.menu-item.active{
+  background:#e50914;
+  color:#fff;
+}
+
+.content{
+  flex:1;
+  padding:30px;
+  overflow-y:auto;
+}
+
+.banner{
+  height:250px;
+  border-radius:20px;
+  background:
+  linear-gradient(90deg,#000 20%,transparent),
+  url('https://images.unsplash.com/photo-1574267432553-4b4628081c31?q=80&w=1470&auto=format&fit=crop') center/cover;
+  display:flex;
+  align-items:center;
+  padding:40px;
+  margin-bottom:30px;
+  border:1px solid #222;
+}
+
+.section-title{
+  margin:25px 0 15px;
+  font-size:20px;
+  border-left:4px solid #e50914;
+  padding-left:15px;
+}
+
+.category-bar{
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  padding-bottom:15px;
+}
+
+.category-badge{
+  background:#222;
+  padding:8px 18px;
+  border-radius:25px;
+  font-size:13px;
+  cursor:pointer;
+  white-space:nowrap;
+  border:1px solid #333;
+}
+
+.category-badge:hover{
+  background:#e50914;
+}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:20px;
+}
+
+.card{
+  background:#181818;
+  border-radius:12px;
+  overflow:hidden;
+  transition:.3s;
+  cursor:pointer;
+  border:1px solid #222;
+}
+
+.card:hover{
+  transform:scale(1.04);
+  border-color:#e50914;
+}
+
+.card img{
+  width:100%;
+  height:210px;
+  object-fit:cover;
+  background:#222;
+}
+
+.card-content{
+  padding:10px;
+  text-align:center;
+}
+
+.card-content h3{
+  font-size:13px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* MODAL */
+
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.96);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+}
+
+.modal-content{
+  width:90%;
+  max-width:900px;
+  background:#111;
+  padding:20px;
+  border-radius:15px;
+}
+
+video{
+  width:100%;
+  aspect-ratio:16/9;
+  background:#000;
+  border-radius:10px;
+}
+
+.close-btn{
+  background:#e50914;
+  border:none;
+  color:#fff;
+  padding:10px 20px;
+  border-radius:8px;
+  cursor:pointer;
+  margin-top:15px;
+  float:right;
+}
+
+.loading{
+  text-align:center;
+  padding:40px;
+  color:#888;
+}
+
+@media(max-width:768px){
+
+  .app{
+    flex-direction:column;
+  }
+
+  .sidebar{
+    width:100%;
+    display:flex;
+    overflow-x:auto;
+    padding:10px;
+  }
+
+  .sidebar h2{
+    display:none;
+  }
+
+  .menu-item{
+    margin-bottom:0;
+    white-space:nowrap;
+  }
+
+  .content{
+    padding:15px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div class="login-screen" id="loginScreen">
+
+  <div class="login-box">
+
+    <div class="logo">WEDPLAY+</div>
+
+    <input type="text" id="url" placeholder="URL: http://dns.com:80">
+
+    <input type="text" id="user" placeholder="Usuário">
+
+    <input type="password" id="pass" placeholder="Senha">
+
+    <button onclick="login()">ACESSAR AGORA</button>
+
+  </div>
+
+</div>
+
+<!-- APP -->
+
+<div class="app" id="app">
+
+  <div class="sidebar">
+
+    <h2 class="logo" style="font-size:24px;margin-bottom:30px;">
+      WEDPLAY+
+    </h2>
+
+    <div class="menu-item active" onclick="showSection('home', this)">
+      🏠 Início
+    </div>
+
+    <div class="menu-item" onclick="showSection('tv', this)">
+      📺 TV ao Vivo
+    </div>
+
+    <div class="menu-item" onclick="showSection('movies', this)">
+      🎬 Filmes
+    </div>
+
+    <div class="menu-item" onclick="showSection('series', this)">
+      🍿 Séries
+    </div>
+
+    <div class="menu-item" onclick="logout()">
+      🚪 Sair
+    </div>
+
+  </div>
+
+  <div class="content">
+
+    <!-- HOME -->
+
+    <div id="homeSection">
+
+      <div class="banner">
+
+        <div>
+          <h1 style="font-size:clamp(24px,5vw,40px)">
+            Sua TV, Suas Regras.
+          </h1>
+
+          <p style="color:#ccc">
+            Acesse milhares de canais e filmes em um só lugar.
+          </p>
+        </div>
+
+      </div>
+
+      <h2 class="section-title">Destaques</h2>
+
+      <div class="cards" id="homeCards"></div>
+
+    </div>
+
+    <!-- TV -->
+
+    <div id="tvSection" style="display:none;">
+
+      <h2 class="section-title">TV ao Vivo</h2>
+
+      <div class="category-bar" id="tvCategories"></div>
+
+      <div class="cards" id="tvLiveCards"></div>
+
+    </div>
+
+    <!-- FILMES -->
+
+    <div id="moviesSection" style="display:none;">
+
+      <h2 class="section-title">Filmes</h2>
+
+      <div class="category-bar" id="movieCategories"></div>
+
+      <div class="cards" id="moviesCatalogCards"></div>
+
+    </div>
+
+    <!-- SERIES -->
+
+    <div id="seriesSection" style="display:none;">
+
+      <h2 class="section-title">Séries</h2>
+
+      <div class="category-bar" id="seriesCategories"></div>
+
+      <div class="cards" id="seriesCatalogCards"></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- PLAYER -->
+
+<div class="modal" id="playerModal">
+
+  <div class="modal-content">
+
+    <video
+      id="mainVideo"
+      controls
+      playsinline
+      webkit-playsinline
+      preload="metadata">
+    </video>
+
+    <button class="close-btn" onclick="closePlayer()">
+      FECHAR
+    </button>
+
+  </div>
+
+</div>
+
+<!-- EPISODIOS -->
+
+<div class="modal" id="episodesModal">
+
+  <div class="modal-content" style="max-height:80vh;overflow-y:auto;">
+
+    <h2 id="modalSerieTitle">Episódios</h2>
+
+    <div id="seasonsBox" style="margin:15px 0;"></div>
+
+    <div id="episodesContainer"></div>
+
+    <button class="close-btn" onclick="closeEpisodesModal()">
+      VOLTAR
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+
+let serverUrl = "";
+let username = "";
+let password = "";
+
+let hlsInstance = null;
+
+const PIN_ADULTO = "1234";
+
+window.onload = () => {
+
+  document.getElementById("url").value =
+    localStorage.getItem("iptv_url") || "";
+
+  document.getElementById("user").value =
+    localStorage.getItem("iptv_user") || "";
+
+  document.getElementById("pass").value =
+    localStorage.getItem("iptv_pass") || "";
+};
+
+async function fetchJSON(url){
+
+  const response = await fetch(url);
+
+  if(!response.ok){
+    throw new Error("Erro HTTP");
+  }
+
+  return await response.json();
+}
+
+async function login(){
+
+  try{
+
+    serverUrl =
+      document.getElementById("url").value.trim();
+
+    username =
+      document.getElementById("user").value.trim();
+
+    password =
+      document.getElementById("pass").value.trim();
+
+    if(!serverUrl || !username || !password){
+
+      alert("Preencha todos os campos.");
+
+      return;
+    }
+
+    if(serverUrl.endsWith("/")){
+      serverUrl = serverUrl.slice(0,-1);
+    }
+
+    const data = await fetchJSON(
+      `${serverUrl}/player_api.php?username=${username}&password=${password}`
+    );
+
+    if(data.user_info?.auth == 1){
+
+      localStorage.setItem("iptv_url", serverUrl);
+      localStorage.setItem("iptv_user", username);
+      localStorage.setItem("iptv_pass", password);
+
+      document.getElementById("loginScreen").style.display = "none";
+
+      document.getElementById("app").style.display = "flex";
+
+      loadInitialData();
+
+    } else {
+
+      alert("Login inválido.");
+    }
+
+  } catch(err){
+
+    console.error(err);
+
+    alert(
+      "Erro ao conectar.\n\n" +
+      "Verifique:\n" +
+      "- URL\n" +
+      "- CORS\n" +
+      "- Painel online"
+    );
+  }
+}
+
+function logout(){
+
+  localStorage.clear();
+
+  location.reload();
+}
+
+async function loadInitialData(){
+
+  loadCategories("get_live_categories", "tvCategories", "tv");
+
+  loadCategories("get_vod_categories", "movieCategories", "movie");
+
+  loadCategories("get_series_categories", "seriesCategories", "series");
+
+  try{
+
+    const data = await fetchJSON(
+      `${serverUrl}/player_api.php?username=${username}&password=${password}&action=get_live_streams`
+    );
+
+    renderCards(
+      data.slice(0,12),
+      "homeCards",
+      "tv"
+    );
+
+  } catch(err){
+
+    console.error(err);
+  }
+}
+
+async function loadCategories(action, containerId, type){
+
+  try{
+
+    const cats = await fetchJSON(
+      `${serverUrl}/player_api.php?username=${username}&password=${password}&action=${action}`
+    );
+
+    const container =
+      document.getElementById(containerId);
+
+    container.innerHTML = "";
+
+    const allBtn =
+      document.createElement("div");
+
+    allBtn.className = "category-badge";
+
+    allBtn.innerText = "Todos";
+
+    allBtn.onclick = () =>
+      filterCategory("0", type, "Todos");
+
+    container.appendChild(allBtn);
+
+    cats.forEach(cat => {
+
+      const btn =
+        document.createElement("div");
+
+      btn.className = "category-badge";
+
+      btn.innerText = cat.category_name;
+
+      btn.onclick = () =>
+        filterCategory(
+          cat.category_id,
+          type,
+          cat.category_name
+        );
+
+      container.appendChild(btn);
+    });
+
+  } catch(err){
+
+    console.error(err);
+  }
+}
+
+async function filterCategory(catId, type, catName){
+
+  if(
+    catName.toLowerCase().includes("xxx") ||
+    catName.toLowerCase().includes("adult")
+  ){
+
+    const pin =
+      prompt("Digite o PIN Adulto:");
+
+    if(pin !== PIN_ADULTO){
+
+      alert("PIN incorreto.");
+
+      return;
+    }
+  }
+
+  const action =
+    type === "tv"
+      ? "get_live_streams"
+      : type === "movie"
+      ? "get_vod_streams"
+      : "get_series";
+
+  const containerId =
+    type === "tv"
+      ? "tvLiveCards"
+      : type === "movie"
+      ? "moviesCatalogCards"
+      : "seriesCatalogCards";
+
+  const container =
+    document.getElementById(containerId);
+
+  container.innerHTML =
+    "<div class='loading'>Carregando...</div>";
+
+  try{
+
+    const url =
+      `${serverUrl}/player_api.php?username=${username}&password=${password}&action=${action}` +
+      (catId !== "0"
+      ? `&category_id=${catId}`
+      : "");
+
+    const data = await fetchJSON(url);
+
+    renderCards(data, containerId, type);
+
+  } catch(err){
+
+    console.error(err);
+
+    container.innerHTML =
+      "<div class='loading'>Erro ao carregar.</div>";
+  }
+}
+
+function renderCards(data, containerId, type){
+
+  const container =
+    document.getElementById(containerId);
+
+  container.innerHTML = "";
+
+  if(!Array.isArray(data) || !data.length){
+
+    container.innerHTML =
+      "<div class='loading'>Nenhum item encontrado.</div>";
+
+    return;
+  }
+
+  data.forEach(item => {
+
+    const card =
+      document.createElement("div");
+
+    card.className = "card";
+
+    const img =
+      document.createElement("img");
+
+    img.loading = "lazy";
+
+    img.src =
+      item.stream_icon ||
+      item.cover ||
+      "https://via.placeholder.com/150x210?text=Sem+Imagem";
+
+    img.onerror = () => {
+
+      img.src =
+        "https://via.placeholder.com/150x210?text=Erro";
+    };
+
+    const content =
+      document.createElement("div");
+
+    content.className = "card-content";
+
+    const title =
+      document.createElement("h3");
+
+    title.innerText =
+      item.name || "Sem título";
+
+    content.appendChild(title);
+
+    card.appendChild(img);
+
+    card.appendChild(content);
+
+    if(type === "tv"){
+
+      card.onclick = () => {
+
+        openPlayer(
+          `${serverUrl}/live/${username}/${password}/${item.stream_id}.m3u8`
+        );
+      };
+
+    } else if(type === "movie"){
+
+      card.onclick = () => {
+
+        const extension =
+          item.container_extension &&
+          item.container_extension !== "null"
+            ? item.container_extension
+            : "mp4";
+
+        const movieUrl =
+          `${serverUrl}/movie/${username}/${password}/${item.stream_id}.${extension}`;
+
+        openPlayer(
+          encodeURI(movieUrl)
+        );
+      };
+
+    } else {
+
+      card.onclick = () => {
+
+        openSerieDetails(
+          item.series_id,
+          item.name
+        );
+      };
+    }
+
+    container.appendChild(card);
+  });
+}
+
+function destroyPlayer(){
+
+  const video =
+    document.getElementById("mainVideo");
+
+  video.pause();
+
+  if(hlsInstance){
+
+    hlsInstance.destroy();
+
+    hlsInstance = null;
+  }
+
+  video.removeAttribute("src");
+
+  while(video.firstChild){
+
+    video.removeChild(video.firstChild);
+  }
+
+  video.load();
+}
+
+function openPlayer(url){
+
+  const video =
+    document.getElementById("mainVideo");
+
+  document.getElementById("playerModal")
+    .style.display = "flex";
+
+  destroyPlayer();
+
+  if(url.includes(".m3u8")){
+
+    if(Hls.isSupported()){
+
+      hlsInstance = new Hls({
+        enableWorker:true,
+        lowLatencyMode:true
+      });
+
+      hlsInstance.loadSource(url);
+
+      hlsInstance.attachMedia(video);
+
+      hlsInstance.on(
+        Hls.Events.MANIFEST_PARSED,
+        () => {
+
+          video.play().catch(console.error);
+        }
+      );
+
+      hlsInstance.on(
+        Hls.Events.ERROR,
+        (event, data) => {
+
+          console.error("HLS ERROR:", data);
+        }
+      );
+
+    } else if(
+      video.canPlayType("application/vnd.apple.mpegurl")
+    ){
+
+      video.src = url;
+
+      video.play().catch(console.error);
+    }
+
+  } else {
+
+    const source =
+      document.createElement("source");
+
+    source.src = url;
+
+    source.type = "video/mp4";
+
+    video.appendChild(source);
+
+    video.load();
+
+    video.play().catch(err => {
+
+      console.error(err);
+
+      alert(
+        "Erro ao reproduzir filme."
+      );
+    });
+  }
+}
+
+function closePlayer(){
+
+  destroyPlayer();
+
+  document.getElementById("playerModal")
+    .style.display = "none";
+}
+
+async function openSerieDetails(id, title){
+
+  document.getElementById("episodesModal")
+    .style.display = "flex";
+
+  document.getElementById("modalSerieTitle")
+    .innerText = title;
+
+  document.getElementById("seasonsBox")
+    .innerHTML = "Carregando...";
+
+  try{
+
+    const data = await fetchJSON(
+      `${serverUrl}/player_api.php?username=${username}&password=${password}&action=get_series_info&series_id=${id}`
+    );
+
+    if(!data.episodes){
+
+      document.getElementById("seasonsBox")
+        .innerHTML = "Nenhuma temporada.";
+
+      return;
+    }
+
+    window.currentSeriesData =
+      data.episodes;
+
+    const seasons =
+      Object.keys(data.episodes);
+
+    const box =
+      document.getElementById("seasonsBox");
+
+    box.innerHTML = "";
+
+    seasons.forEach(season => {
+
+      const btn =
+        document.createElement("button");
+
+      btn.className = "category-badge";
+
+      btn.innerText =
+        `Temporada ${season}`;
+
+      btn.onclick = () =>
+        renderEpisodes(season);
+
+      box.appendChild(btn);
+    });
+
+    renderEpisodes(seasons[0]);
+
+  } catch(err){
+
+    console.error(err);
+
+    document.getElementById("seasonsBox")
+      .innerHTML = "Erro ao carregar.";
+  }
+}
+
+function renderEpisodes(season){
+
+  const container =
+    document.getElementById("episodesContainer");
+
+  container.innerHTML = "";
+
+  const episodes =
+    window.currentSeriesData[season];
+
+  if(!episodes){
+
+    container.innerHTML =
+      "<div class='loading'>Sem episódios.</div>";
+
+    return;
+  }
+
+  episodes.forEach(ep => {
+
+    const item =
+      document.createElement("div");
+
+    item.className = "menu-item";
+
+    item.style.background = "#222";
+
+    item.style.marginBottom = "5px";
+
+    item.innerText =
+      `E${ep.episode_num} - ${ep.title}`;
+
+    item.onclick = () => {
+
+      openPlayer(
+        `${serverUrl}/series/${username}/${password}/${ep.id}.${ep.container_extension || "mp4"}`
+      );
+    };
+
+    container.appendChild(item);
+  });
+}
+
+function closeEpisodesModal(){
+
+  document.getElementById("episodesModal")
+    .style.display = "none";
+}
+
+function showSection(section, el){
+
+  [
+    "homeSection",
+    "tvSection",
+    "moviesSection",
+    "seriesSection"
+  ].forEach(id => {
+
+    document.getElementById(id)
+      .style.display = "none";
+  });
+
+  document.querySelectorAll(".menu-item")
+    .forEach(item => {
+
+      item.classList.remove("active");
+    });
+
+  document.getElementById(section + "Section")
+    .style.display = "block";
+
+  el.classList.add("active");
+}
+
+</script>
+
+</body>
+</html>
